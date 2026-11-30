@@ -3,7 +3,7 @@
 use std::fmt;
 
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
-use rand::rngs::OsRng;
+use rand::{RngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
@@ -95,10 +95,10 @@ pub struct SessionSigner {
 impl SessionSigner {
     /// Generate a fresh ephemeral Ed25519 session signing key from OS entropy.
     pub fn generate() -> Self {
-        let mut csprng = OsRng;
-        let signing_key = SigningKey::generate(&mut csprng);
+        let mut seed = Zeroizing::new([0u8; 32]);
+        OsRng.fill_bytes(&mut *seed);
         Self {
-            signing_key_bytes: signing_key.to_bytes(),
+            signing_key_bytes: *seed,
         }
     }
 
