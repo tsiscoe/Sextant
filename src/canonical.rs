@@ -312,25 +312,8 @@ fn is_bidi_override(ch: char) -> bool {
     )
 }
 
-/// Enforce fail-closed owner-only filesystem ACLs (`0700`/`0600` on Unix, `icacls /inheritance:r` on Windows).
+/// Enforce fail-closed owner-only Windows filesystem ACLs (`icacls /inheritance:r`).
 pub fn enforce_owner_only_acl(path: &Path, is_dir: bool) -> SextantResult<()> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let mode = if is_dir { 0o700 } else { 0o600 };
-        let perms = std::fs::Permissions::from_mode(mode);
-        std::fs::set_permissions(path, perms)
-            .map_err(|e| SextantError::AclError(format!("chmod {mode:o} failed: {e}")))?;
-        let applied = std::fs::metadata(path)?.permissions().mode() & 0o777;
-        if applied != mode {
-            return Err(SextantError::AclError(format!(
-                "effective mode {applied:o} != {mode:o} on {}",
-                path.display()
-            )));
-        }
-    }
-
-    #[cfg(windows)]
     {
         let principal = resolve_windows_owner_principal()?;
         let grant_spec = if is_dir {

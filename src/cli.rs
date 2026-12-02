@@ -712,11 +712,6 @@ fn write_restricted_secret(path: &Path, data: &[u8]) -> SextantResult<()> {
 
     let mut opts = fs::OpenOptions::new();
     opts.write(true).create_new(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        opts.mode(0o600);
-    }
 
     let mut f = opts.open(path)?;
     if let Err(err) = enforce_owner_only_acl(path, false) {
