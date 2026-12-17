@@ -139,7 +139,7 @@ For an in-progress session without `SessionFinalize`, pass `--allow-in-progress`
 
 ```powershell
 .\target\release\sextant.exe export-graph --ledger .\sess-001.sext --format json --out .\graph.json
-.\target\release\sextant.exe export-graph --ledger .\sess-001.sext --witness-seq 0 --out .\witness.json
+.\target\release\sextant.exe export-graph --ledger .\sess-001.sext --witness-seq 1 --out .\witness.json
 ```
 
 `VERIFY:` `graph.json` and `witness.json` are valid JSON. To inspect interactively:
@@ -156,7 +156,7 @@ For an in-progress session without `SessionFinalize`, pass `--allow-in-progress`
 
 ### Ephemeral Signing Key Exposure (`--key-out` or `SEXTANT_SIGNING_KEY`)
 1. Immediately delete the exposed key file (`Remove-Item -Force .\sess-002.key`) and clear `$env:SEXTANT_SIGNING_KEY` from the environment.
-2. Start a fresh session with `sextant.exe init` so a new ephemeral Ed25519 keypair is generated; treat any unfinalized records appended after the exposure timestamp as untrusted.
+2. Start a fresh session with `sextant.exe init` so a new ephemeral Ed25519 keypair is generated. Because a holder of the exposed signing seed can rewrite backdated entries and sign a fresh `SessionFinalize`, treat the affected session's entire history as untrusted regardless of timestamps or finalization unless anchored to an independently retained pre-exposure witness or checkpoint.
 
 ### Ledger Tamper or Unclosed Fork Detected by `verify-path`
 1. Do **not** pass `--allow-in-progress` to mask an unfinalized or forked ledger in production audits.
